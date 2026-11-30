@@ -659,7 +659,12 @@ const mockEvents = trophies.map((t) => ({ event: t.event, start: t.date, end: t.
     justify-items: center;
     gap: 6px;
     margin: 22px 0 0;
-    min-height: 64px;
+    /* Fixed height: the label changes every beat, and a name that wraps to
+       two lines must not resize the block (that shoves the page on Safari). */
+    height: 96px;
+    align-content: start;
+    overflow: hidden;
+    contain: layout paint;
     text-align: center;
   }
   .now-name {
@@ -668,6 +673,10 @@ const mockEvents = trophies.map((t) => ({ event: t.event, start: t.date, end: t.
     letter-spacing: -0.02em;
     line-height: 1.1;
     color: var(--accent);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
   }
   .now-meta { font-size: 11px; letter-spacing: 0.14em; color: var(--muted); }
   .now:global(.is-pop) .now-name { animation: pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1); }
@@ -678,7 +687,11 @@ const mockEvents = trophies.map((t) => ({ event: t.event, start: t.date, end: t.
 
   /* Page jolt on the downbeat. Applied to <main> so the sticky header and
      the modal stay put. */
-  :global(#main.is-jolt) { animation: jolt 140ms steps(3) 1; }
+  /* Only where there is a pointer: transforming all of <main> every bar makes
+     iOS Safari re-anchor the scroll position while the page is moving. */
+  @media (hover: hover) and (pointer: fine) {
+    :global(#main.is-jolt) { animation: jolt 140ms steps(3) 1; }
+  }
   @keyframes jolt {
     0% { transform: translate(0, 0); }
     33% { transform: translate(-2px, 1px); }
